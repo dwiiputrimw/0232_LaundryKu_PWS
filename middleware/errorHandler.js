@@ -12,6 +12,9 @@ function errorHandler(err, req, res, next) {
   if (err.name === 'SequelizeValidationError') {
     return res.status(400).json({ message: err.errors[0].message });
   }
+  if (err.name === 'SequelizeForeignKeyConstraintError') {
+    return res.status(409).json({ message: 'Data masih dipakai oleh data lain' });
+  }
   console.error(err);
   res.status(500).json({ message: 'Terjadi kesalahan pada server' });
 }
