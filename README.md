@@ -48,8 +48,8 @@ Akun admin dibuat lewat seeder. Register publik hanya membuat akun customer.
 
 | Minggu | Periode | Progress |
 |---|---|---|
-| 1 | 16-22 Des 2026 | Selesai: perencanaan (tema, alur, use case diagram, ERD, daftar fitur), setup project, konfigurasi database, dan server dasar. Rencana: middleware, model, autentikasi, CRUDS kategori, layanan, dan user |
-| 2 | 23-28 Des 2026 | Rencana: CRUDS pesanan dan pembayaran, Swagger, deploy ke Vercel, pengujian, finalisasi |
+| 1 | 16-22 Des 2026 | Selesai: perencanaan (tema, alur, use case diagram, ERD, daftar fitur), setup project, koneksi database Supabase, 6 model dan relasi, migrasi dan seeder, autentikasi (register, login, refresh token dengan rotasi), middleware JWT dan role, serta error handler |
+| 2 | 23-28 Des 2026 | Selesai sampai saat ini: CRUDS kategori, layanan, dan user. Rencana: pesanan, pembayaran, Swagger, deploy ke Vercel, pengujian, finalisasi |
 
 Tabel ini diperbarui setiap minggu mengikuti commit yang sudah di-push.
 
