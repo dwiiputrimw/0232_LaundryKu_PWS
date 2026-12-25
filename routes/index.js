@@ -4,4 +4,5 @@ router.use('/auth', require('./authRoutes'));
 router.use('/kategori', require('./kategoriRoutes'));
 router.use('/layanan', require('./layananRoutes'));
 router.use('/users', require('./userRoutes'));
+router.use('/pesanan', require('./pesananRoutes'));
 module.exports = router;
