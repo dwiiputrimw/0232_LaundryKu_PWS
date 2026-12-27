@@ -13,6 +13,9 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
+// Alamat utama diarahkan ke dokumentasi Swagger
+app.get('/', (req, res) => res.redirect('/api-docs'));
+
 // Dokumentasi harus didaftarkan sebelum notFound
 app.use(docsRoutes);
 
