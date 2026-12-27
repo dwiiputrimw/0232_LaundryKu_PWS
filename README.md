@@ -49,7 +49,7 @@ Akun admin dibuat lewat seeder. Register publik hanya membuat akun customer.
 | Minggu | Periode | Progress |
 |---|---|---|
 | 1 | 16-22 Des 2026 | Selesai: perencanaan (tema, alur, use case diagram, ERD, daftar fitur), setup project, koneksi database Supabase, 6 model dan relasi, migrasi dan seeder, autentikasi (register, login, refresh token dengan rotasi), middleware JWT dan role, serta error handler |
-| 2 | 23-28 Des 2026 | Selesai sampai saat ini: CRUDS kategori, layanan, dan user. Rencana: pesanan, pembayaran, Swagger, deploy ke Vercel, pengujian, finalisasi |
+| 2 | 23-28 Des 2026 | Selesai: CRUDS kategori, layanan, user, pesanan (dengan detail, total harga otomatis, dan alur status), dan pembayaran; pengujian endpoint dengan Postman; dokumentasi Swagger di `/api-docs`; deploy ke Vercel; finalisasi README |
 
 Tabel ini diperbarui setiap minggu mengikuti commit yang sudah di-push.
 
@@ -71,11 +71,11 @@ Tabel ini diperbarui setiap minggu mengikuti commit yang sudah di-push.
 │   ├── role.js            # pembatasan akses admin / customer
 │   └── errorHandler.js    # penanganan error
 ├── models/                # users, kategori, layanan, pesanan, detail_pesanan, pembayaran
-├── routes/                # definisi endpoint
+├── routes/                # definisi endpoint (docsRoutes.js untuk /api-docs)
 ├── scripts/
 │   ├── migrate.js         # membuat tabel dari model
 │   └── seed.js            # isi admin, kategori, dan layanan awal
-├── utils/                 # helper token dan async handler
+├── utils/                 # helper token
 ├── docs/                  # ERD dan use case diagram
 ├── vercel.json
 └── .env.example
@@ -139,11 +139,11 @@ curl -X POST http://localhost:3000/api/auth/login \
 curl "http://localhost:3000/api/layanan?search=cuci" \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 
-# 4. Buat pesanan (total dihitung server)
+# 4. Buat pesanan (total dihitung server; layananId sesuai hasil langkah 3)
 curl -X POST http://localhost:3000/api/pesanan \
   -H "Authorization: Bearer <ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
-  -d '{"items":[{"layananId":1,"beratKg":2},{"layananId":2,"beratKg":1}]}'
+  -d '{"items":[{"layananId":1,"beratKg":2},{"layananId":5,"beratKg":1}]}'
 
 # 5. Token kedaluwarsa -> minta token baru
 curl -X POST http://localhost:3000/api/auth/refresh \
@@ -183,7 +183,7 @@ vercel login
 vercel                # ikuti wizard, pilih "Link to existing project? No"
 ```
 Tambahkan environment variable lewat prompt atau dashboard:
-`DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`.
+`DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `JWT_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `NODE_ENV`.
 
 Deploy production:
 ```bash
@@ -193,7 +193,7 @@ vercel --prod
 **Opsi B — lewat GitHub + Dashboard Vercel**
 1. Push project ini ke repo GitHub.
 2. Buka https://vercel.com/new, import repo tersebut.
-3. Di step "Environment Variables", tambahkan variabel di atas.
+3. Pada Application Preset pilih **Other**. Di step "Environment Variables", tambahkan variabel di atas.
 4. Klik **Deploy**. Vercel otomatis mendeteksi `vercel.json` dan menjalankan
    `api/index.js` sebagai serverless function.
 
@@ -201,13 +201,18 @@ vercel --prod
 > yang tersambung ke `DATABASE_URL` Supabase yang sama — cukup dilakukan sekali di awal,
 > tidak perlu dijalankan lagi di Vercel.
 
-Link deployment: _diisi setelah deploy_
+Link deployment: https://0232-laundry-ku-pws.vercel.app
+
+Swagger online: https://0232-laundry-ku-pws.vercel.app/api-docs
 
 ## 6. Dokumentasi
 
-- Swagger UI: `GET /api-docs` setelah server berjalan (lokal maupun di Vercel). Dokumentasi mencakup parameter, body, response, status code, dan skema autentikasi Bearer Token.
+- Swagger UI: https://0232-laundry-ku-pws.vercel.app/api-docs (lokal: `http://localhost:3000/api-docs`). Dokumentasi mencakup parameter, body, response, status code, dan skema autentikasi Bearer Token. Cara pakai: login di `POST /api/auth/login`, salin `accessToken`, klik **Authorize**, tempel token tanpa kata Bearer.
+- Spesifikasi OpenAPI (JSON): `/api-docs.json`
 - Use case diagram: `docs/UseCase_LaundryKu.png`
 - ERD: `docs/ERD_LaundryKu_final.png`
+- Google Docs ERD: https://docs.google.com/document/d/1Eh7yzX6quW9DUK0y1K-R0cXB3jvDBS_yRxGVtHDbWEc/edit?usp=sharing
+- Google Docs use case diagram: https://docs.google.com/document/d/1youh9MhR6Uaucuo_yypYtu_lT1lD0pJ0mDy0lprYsO8/edit?usp=sharing
 
 ![Use Case Diagram](docs/UseCase_LaundryKu.png)
 
