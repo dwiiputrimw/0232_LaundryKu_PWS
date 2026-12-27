@@ -24,12 +24,13 @@ const idParam = {
   description: 'ID data',
 };
 
+// Contoh nilai hanya ditulis di deskripsi, tidak diisi otomatis ke kolom
 const query = (name, description, example, type = 'string') => ({
   name,
   in: 'query',
   required: false,
-  description,
-  schema: { type, example },
+  description: `${description}. Contoh: ${example}`,
+  schema: { type },
 });
 
 const secured = [{ bearerAuth: [] }];
@@ -187,6 +188,7 @@ const paths = {
     input: 'KategoriInput',
     example: { namaKategori: 'Reguler' },
     who: 'admin',
+    searchParams: [query('search', 'Cari berdasarkan nama kategori', 'reg')],
   }),
 
   // ---------- LAYANAN ----------
@@ -212,7 +214,7 @@ const paths = {
       description: 'Customer hanya melihat pesanan miliknya. Admin melihat semua pesanan.',
       security: secured,
       parameters: [
-        query('status', 'Filter status pesanan', 'dicuci'),
+        query('status', 'Filter status pesanan (diterima, dicuci, selesai, diambil)', 'dicuci'),
         query('search', 'Cari berdasarkan kode pesanan', 'LK-20261227'),
       ],
       responses: {
@@ -223,6 +225,7 @@ const paths = {
             data: { type: 'array', items: ref('Pesanan') },
           },
         }),
+        400: resp('BadRequest'),
         401: resp('Unauthorized'),
       },
     },
@@ -298,6 +301,7 @@ const paths = {
     who: 'admin',
     listDesc:
       'Satu pesanan hanya boleh punya satu pembayaran. Status lunas mensyaratkan jumlah minimal sama dengan total pesanan.',
+    searchParams: [query('search', 'Kata kunci pencarian', 'transfer')],
   }),
 
   // ---------- USERS ----------
@@ -308,6 +312,7 @@ const paths = {
     input: 'UserInput',
     example: { nama: 'Siti', email: 'siti@mail.com', password: 'rahasia123', role: 'customer' },
     who: 'admin',
+    searchParams: [query('search', 'Cari berdasarkan nama atau email', 'admin')],
   }),
 };
 
@@ -358,14 +363,22 @@ const spec = {
         required: ['refreshToken'],
         properties: { refreshToken: { type: 'string' } },
       },
-            TokenResponse: {
+      TokenResponse: {
         type: 'object',
         properties: {
           message: { type: 'string', example: 'Login berhasil' },
           data: {
             type: 'object',
             properties: {
-              user: ref('User'),
+              user: {
+                type: 'object',
+                properties: {
+                  id: { type: 'integer', example: 2 },
+                  nama: { type: 'string', example: 'Budi' },
+                  email: { type: 'string', example: 'budi@mail.com' },
+                  role: { type: 'string', example: 'customer' },
+                },
+              },
               accessToken: { type: 'string' },
               refreshToken: { type: 'string' },
             },
@@ -422,13 +435,35 @@ const spec = {
           },
         },
       },
+      ItemPesanan: {
+        type: 'object',
+        properties: {
+          id: { type: 'integer', example: 1 },
+          layananId: { type: 'integer', example: 1 },
+          namaLayanan: { type: 'string', example: 'Cuci Lipat' },
+          hargaPerKg: { type: 'string', example: '6000.00' },
+          beratKg: { type: 'string', example: '2.50' },
+          subtotal: { type: 'string', example: '15000.00' },
+        },
+      },
       Pesanan: {
         type: 'object',
         properties: {
           id: { type: 'integer', example: 1 },
-          kodePesanan: { type: 'string', example: 'LK-20261227-123456' },
+          kodePesanan: { type: 'string', example: 'LK-20261225-DEE0CD' },
           status: { type: 'string', enum: ['diterima', 'dicuci', 'selesai', 'diambil'] },
-          totalHarga: { type: 'string', example: '24000.00' },
+          tanggalMasuk: { type: 'string', format: 'date-time' },
+          totalHarga: { type: 'string', example: '27000.00' },
+          userId: { type: 'integer', example: 2 },
+          items: { type: 'array', items: ref('ItemPesanan') },
+          pelanggan: {
+            type: 'object',
+            properties: {
+              id: { type: 'integer', example: 2 },
+              nama: { type: 'string', example: 'Budi' },
+              email: { type: 'string', example: 'budi@mail.com' },
+            },
+          },
         },
       },
       StatusInput: {
